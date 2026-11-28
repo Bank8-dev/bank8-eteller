@@ -18,6 +18,10 @@ import 'package:sentin8/sentin8.dart';
 class ETellerServices {
   final BffApiClient ledger;
   final BffApiClient payments;
+  /// Lending: origination queue, disbursement, repayment capture, arrears.
+  final BffApiClient lending;
+  /// Branch: offices, tellers, cashier sessions and cash movements.
+  final BffApiClient branch;
 
   /// §3.1.2 - staff-scoped ledger client. NEVER stamped with the delegation
   /// id, so it keeps the staff session token even while a customer
@@ -25,7 +29,15 @@ class ETellerServices {
   /// accounts (customer_id IS NULL) are never visible to holder tokens.
   late final BffApiClient staffLedger;
 
-  ETellerServices._({required this.ledger, required this.payments, required String bffBaseUrl, String? csrfToken, String? correlationId}) {
+  ETellerServices._({
+    required this.ledger,
+    required this.payments,
+    required this.lending,
+    required this.branch,
+    required String bffBaseUrl,
+    String? csrfToken,
+    String? correlationId,
+  }) {
     final base = bffBaseUrl.replaceAll(RegExp(r'/+$'), '');
     staffLedger = BffApiClient(bffBaseUrl: base, serviceName: 'bank8-ledger', csrfToken: csrfToken, correlationId: correlationId);
   }
@@ -42,6 +54,8 @@ class ETellerServices {
       correlationId: correlationId,
       ledger: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-ledger', csrfToken: csrfToken, correlationId: correlationId),
       payments: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-payments', csrfToken: csrfToken, correlationId: correlationId),
+      lending: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-lending', csrfToken: csrfToken, correlationId: correlationId),
+      branch: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-branch', csrfToken: csrfToken, correlationId: correlationId),
     );
   }
 
@@ -64,6 +78,12 @@ class ETellerServices {
       correlationId: correlationId,
       ledger: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-ledger', csrfToken: csrfToken, correlationId: correlationId, delegationId: delegationId),
       payments: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-payments', csrfToken: csrfToken, correlationId: correlationId, delegationId: delegationId),
+      // Lending/branch are staff-plane services: they are NOT carried on a
+      // delegated customer session (a customer cannot originate or move
+      // branch cash), so the delegated registry reuses the staff clients'
+      // configuration but those fields stay unused by customer pages.
+      lending: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-lending', csrfToken: csrfToken, correlationId: correlationId),
+      branch: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-branch', csrfToken: csrfToken, correlationId: correlationId),
     );
   }
 }

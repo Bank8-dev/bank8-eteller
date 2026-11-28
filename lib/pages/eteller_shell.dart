@@ -38,6 +38,8 @@ import 'manual_decisions_page.dart';
 import 'approval_tasks_page.dart';
 import 'dlq_page.dart';
 import 'posting_batches_page.dart';
+import 'lending_pages.dart';
+import 'branch_pages.dart';
 
 class ETellerShell extends StatefulWidget {
   const ETellerShell({super.key});
@@ -47,6 +49,16 @@ class ETellerShell extends StatefulWidget {
 
 class _ETellerShellState extends State<ETellerShell> {
   String _currentRoute = '/';
+
+  /// The loan the detail route is showing. Held in the shell (not the page)
+  /// so a refresh of the route re-renders the same loan.
+  String? _selectedLoanId;
+
+  /// Navigate to a loan's detail page from a worklist.
+  void _openLoan(String loanId) {
+    _selectedLoanId = loanId;
+    navigateTo('/lending-detail');
+  }
   ETellerContext? _cachedContext;
   // Customer-related menu items appear only after delegation.
   bool _hasDelegation = false;
@@ -417,6 +429,19 @@ class _ETellerShellState extends State<ETellerShell> {
       case '/posting-batches':
         content = _hasDelegation ? const PostingBatchesPage() : _needDelegation();
         break;
+      // ── Staff-plane worklists (no customer delegation needed) ──
+      case '/lending':
+        content = LendingQueuePage(onOpenLoan: _openLoan);
+        break;
+      case '/lending-detail':
+        content = LoanDetailPage(loanId: _selectedLoanId ?? '');
+        break;
+      case '/collections':
+        content = CollectionsQueuePage(onOpenLoan: _openLoan);
+        break;
+      case '/branch/shift':
+        content = const BranchShiftPage();
+        break;
       case '/customer-detail':
         // Post-approval landing (set by _onDelegationApproved): the teller
         // continues serving the delegated customer. Requires the delegation
@@ -519,6 +544,27 @@ class _ETellerShellState extends State<ETellerShell> {
                     icon: Icons.assessment_outlined,
                     label: 'Shift Summary',
                     route: '/shift-summary',
+                    current: _currentRoute,
+                    onTap: _navigate,
+                  ),
+                  _NavItem(
+                    icon: Icons.request_quote_outlined,
+                    label: 'Lending',
+                    route: '/lending',
+                    current: _currentRoute,
+                    onTap: _navigate,
+                  ),
+                  _NavItem(
+                    icon: Icons.warning_amber_outlined,
+                    label: 'Collections',
+                    route: '/collections',
+                    current: _currentRoute,
+                    onTap: _navigate,
+                  ),
+                  _NavItem(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: 'Branch Shift',
+                    route: '/branch/shift',
                     current: _currentRoute,
                     onTap: _navigate,
                   ),

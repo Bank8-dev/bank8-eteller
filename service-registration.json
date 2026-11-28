@@ -54,7 +54,25 @@
             "bank8:payments:tasks:write",
             "email",
             "openid",
-            "profile"
+            "profile",
+            "bank8:lending:products:read",
+            "bank8:lending:schedules:read",
+            "bank8:lending:schedules:write",
+            "bank8:lending:applications:read",
+            "bank8:lending:applications:write",
+            "bank8:lending:loans:read",
+            "bank8:lending:loans:write",
+            "bank8:lending:collections:read",
+            "bank8:lending:collections:write",
+            "bank8:lending:collateral:read",
+            "bank8:branch:offices:read",
+            "bank8:branch:tellers:read",
+            "bank8:branch:cashiers:read",
+            "bank8:branch:cashiers:write",
+            "bank8:branch:cash:read",
+            "bank8:branch:cash:write",
+            "bank8:branch:vault:read",
+            "bank8:branch:vault:write"
           ],
           "consent_required": false
         }

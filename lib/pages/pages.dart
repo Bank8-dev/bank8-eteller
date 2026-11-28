@@ -25,3 +25,5 @@ export 'shift_summary_page.dart';
 export 'dlq_page.dart';
 export 'statements_page.dart';
 export 'posting_batches_page.dart';
+export 'lending_pages.dart';
+export 'branch_pages.dart';
