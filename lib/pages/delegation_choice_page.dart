@@ -158,7 +158,7 @@ class _DelegationChoicePageState extends State<DelegationChoicePage> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.verified_user, size: 48, color: Sentin8Colors.primary),
+        Icon(Icons.verified_user, size: 48, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: Sentin8Spacing.lg),
         Text('Request customer access for:', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[600])),
         const SizedBox(height: Sentin8Spacing.sm),

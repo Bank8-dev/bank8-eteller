@@ -496,12 +496,12 @@ class _ETellerShellState extends State<ETellerShell> {
                   networkLogo(
                     logoUrl,
                     size: 28,
-                    fallbackWidget: const Icon(Icons.point_of_sale,
-                        color: Sentin8Colors.primary, size: 28),
+                    fallbackWidget: Icon(Icons.point_of_sale,
+                        color: Theme.of(context).colorScheme.primary, size: 28),
                   )
                 else
-                  const Icon(Icons.point_of_sale,
-                      color: Sentin8Colors.primary, size: 28),
+                  Icon(Icons.point_of_sale,
+                      color: Theme.of(context).colorScheme.primary, size: 28),
                 const SizedBox(width: Sentin8Spacing.sm),
                 Expanded(
                   child: Text(appName,
@@ -673,7 +673,7 @@ class _ETellerShellState extends State<ETellerShell> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.lock_outline, size: 48, color: Sentin8Colors.primary),
+          Icon(Icons.lock_outline, size: 48, color: Theme.of(context).colorScheme.primary),
           const SizedBox(height: Sentin8Spacing.lg),
           const Text(
             'Customer access required',
@@ -729,17 +729,17 @@ class _NavItem extends StatelessWidget {
     final isActive = current == route;
     return ListTile(
       leading: Icon(icon,
-          color: isActive ? Sentin8Colors.primary : Sentin8Colors.textSecondary),
+          color: isActive ? Theme.of(context).colorScheme.primary : Sentin8Colors.textSecondary),
       title: Text(
         label,
         style: TextStyle(
           color:
-              isActive ? Sentin8Colors.primary : Sentin8Colors.textPrimary,
+              isActive ? Theme.of(context).colorScheme.primary : Sentin8Colors.textPrimary,
           fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
         ),
       ),
       selected: isActive,
-      selectedTileColor: Sentin8Colors.primary.withValues(alpha: 0.08),
+      selectedTileColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
       onTap: () => onTap(route),
     );
   }
@@ -755,7 +755,7 @@ class _UserMenu extends StatelessWidget {
     final user = appContext.auth.user;
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: Sentin8Colors.primary,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         child: Text(
           user?.displayName?.isNotEmpty == true
               ? user!.displayName![0].toUpperCase()
@@ -803,12 +803,12 @@ class _SignInScreen extends StatelessWidget {
                       networkLogo(
                         logoUrl,
                         size: 64,
-                        fallbackWidget: const Icon(Icons.point_of_sale,
-                            size: 64, color: Sentin8Colors.primary),
+                        fallbackWidget: Icon(Icons.point_of_sale,
+                            size: 64, color: Theme.of(context).colorScheme.primary),
                       )
                     else
-                      const Icon(Icons.point_of_sale,
-                          size: 64, color: Sentin8Colors.primary),
+                      Icon(Icons.point_of_sale,
+                          size: 64, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(height: Sentin8Spacing.lg),
                     Text('Welcome to $appName', style: Sentin8Text.headlineLarge),
                     const SizedBox(height: Sentin8Spacing.sm),
