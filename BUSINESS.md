@@ -55,6 +55,7 @@
 | Servicing | Account management + statements | Account status changes and statement listing operate on the delegated customer's accounts only. |
 | Operations | Batches, DLQ, decisions, tasks | Staff review committed batches, land/replay DLQ entries, submit manual payment decisions, and act on approval tasks - all staff-authorize, all audited. |
 | Shift control | Shift summary | The teller sees their own shift's operation counts; the shift summary is staff-only. |
+| Identity | Brand surface | The sidebar shows the tenant's logo beside the app's own name (never the tenant's name), collapses to an icon rail (preference persisted), and pins the signed-in user menu with sign-out. |
 
 ## 4. Business Events (Outbound)
 

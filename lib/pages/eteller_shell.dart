@@ -80,14 +80,31 @@ class _ETellerShellState extends State<ETellerShell> {
   static const _ssDelegationCustomerEmail = 'eteller.delegation_customer_email';
   bool _restoringDelegation = false;
 
+  // Collapsible left rail (extended with labels vs. icons-only). Persisted
+  // in localStorage so the teller keeps their preference across reloads.
+  static const _railKey = 'eteller.rail.collapsed';
+  bool _railCollapsed = false;
+
   @override
   void initState() {
     super.initState();
     _currentRoute = currentRoute();
     if (kIsWeb) {
+      try {
+        _railCollapsed = web.window.localStorage.getItem(_railKey) == 'true';
+      } catch (_) {}
       web.window.onPopState.listen((_) {
         if (mounted) setState(() { _currentRoute = currentRoute(); });
       });
+    }
+  }
+
+  void _toggleRail() {
+    setState(() => _railCollapsed = !_railCollapsed);
+    if (kIsWeb) {
+      try {
+        web.window.localStorage.setItem(_railKey, _railCollapsed.toString());
+      } catch (_) {}
     }
   }
 
@@ -479,37 +496,24 @@ class _ETellerShellState extends State<ETellerShell> {
   }
 
   Widget _buildSidebar(ETellerContext ctx, bool isAdmin) {
-    final appName = ctx.runtimeContext.displayName;
-    final logoUrl = (ctx.runtimeContext.logoIconUrl ?? '').isNotEmpty
-        ? ctx.runtimeContext.logoIconUrl!
-        : (ctx.runtimeContext.logoUrl ?? '');
-    return Container(
-      width: 240,
+    // The brand header shows the APP's own name beside the tenant's logo -
+    // the tenant is represented by the logo alone, never by its name.
+    final appName = ctx.runtimeContext.appName.isNotEmpty
+        ? ctx.runtimeContext.appName
+        : 'Bank8:eTeller';
+    final logoUrl = ctx.runtimeContext.brandLogoUrl;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      width: _railCollapsed ? 72 : 240,
       color: Sentin8Colors.surface,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(Sentin8Spacing.lg),
-            child: Row(
-              children: [
-                if (logoUrl.isNotEmpty)
-                  networkLogo(
-                    logoUrl,
-                    size: 28,
-                    fallbackWidget: Icon(Icons.point_of_sale,
-                        color: Theme.of(context).colorScheme.primary, size: 28),
-                  )
-                else
-                  Icon(Icons.point_of_sale,
-                      color: Theme.of(context).colorScheme.primary, size: 28),
-                const SizedBox(width: Sentin8Spacing.sm),
-                Expanded(
-                  child: Text(appName,
-                      style: Sentin8Text.headlineMedium,
-                      overflow: TextOverflow.ellipsis),
-                ),
-              ],
-            ),
+          SidebarBrand(
+            logoUrl: logoUrl,
+            appName: appName,
+            fallbackIcon: Icons.point_of_sale,
+            collapsed: _railCollapsed,
+            onToggle: _toggleRail,
           ),
           const Divider(),
           // Nav list scrolls if it overflows the viewport; the user
@@ -525,6 +529,7 @@ class _ETellerShellState extends State<ETellerShell> {
                     route: '/',
                     current: _currentRoute,
                     onTap: _navigate,
+                    collapsed: _railCollapsed,
                   ),
                   _NavItem(
                     icon: Icons.person_search_outlined,
@@ -532,6 +537,7 @@ class _ETellerShellState extends State<ETellerShell> {
                     route: '/customer-search',
                     current: _currentRoute,
                     onTap: _navigate,
+                    collapsed: _railCollapsed,
                   ),
                   _NavItem(
                     icon: Icons.person_add_outlined,
@@ -539,6 +545,7 @@ class _ETellerShellState extends State<ETellerShell> {
                     route: '/onboard-customer',
                     current: _currentRoute,
                     onTap: _navigate,
+                    collapsed: _railCollapsed,
                   ),
                   _NavItem(
                     icon: Icons.assessment_outlined,
@@ -546,6 +553,7 @@ class _ETellerShellState extends State<ETellerShell> {
                     route: '/shift-summary',
                     current: _currentRoute,
                     onTap: _navigate,
+                    collapsed: _railCollapsed,
                   ),
                   _NavItem(
                     icon: Icons.request_quote_outlined,
@@ -553,6 +561,7 @@ class _ETellerShellState extends State<ETellerShell> {
                     route: '/lending',
                     current: _currentRoute,
                     onTap: _navigate,
+                    collapsed: _railCollapsed,
                   ),
                   _NavItem(
                     icon: Icons.warning_amber_outlined,
@@ -560,6 +569,7 @@ class _ETellerShellState extends State<ETellerShell> {
                     route: '/collections',
                     current: _currentRoute,
                     onTap: _navigate,
+                    collapsed: _railCollapsed,
                   ),
                   _NavItem(
                     icon: Icons.account_balance_wallet_outlined,
@@ -567,27 +577,30 @@ class _ETellerShellState extends State<ETellerShell> {
                     route: '/branch/shift',
                     current: _currentRoute,
                     onTap: _navigate,
+                    collapsed: _railCollapsed,
                   ),
                   // ── Customer operations (only after delegation) ──
                   if (_hasDelegation) ...[
                     const Divider(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Sentin8Spacing.md,
-                        vertical: Sentin8Spacing.xs,
+                    if (!_railCollapsed)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Sentin8Spacing.md,
+                          vertical: Sentin8Spacing.xs,
+                        ),
+                        child: Text(
+                          'Customer: ${_delegationCustomerName ?? ""}',
+                          style: Sentin8Text.labelSmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      child: Text(
-                        'Customer: ${_delegationCustomerName ?? ""}',
-                        style: Sentin8Text.labelSmall,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
                     _NavItem(
                       icon: Icons.payments_outlined,
                       label: 'Cash Deposit',
                       route: '/cash-deposit',
                       current: _currentRoute,
                       onTap: _navigate,
+                      collapsed: _railCollapsed,
                     ),
                     _NavItem(
                       icon: Icons.receipt_long_outlined,
@@ -595,6 +608,7 @@ class _ETellerShellState extends State<ETellerShell> {
                       route: '/cheque-deposit',
                       current: _currentRoute,
                       onTap: _navigate,
+                      collapsed: _railCollapsed,
                     ),
                     _NavItem(
                       icon: Icons.pending_actions_outlined,
@@ -602,6 +616,7 @@ class _ETellerShellState extends State<ETellerShell> {
                       route: '/pending-cheques',
                       current: _currentRoute,
                       onTap: _navigate,
+                      collapsed: _railCollapsed,
                     ),
                     _NavItem(
                       icon: Icons.atm_outlined,
@@ -609,6 +624,7 @@ class _ETellerShellState extends State<ETellerShell> {
                       route: '/withdrawal',
                       current: _currentRoute,
                       onTap: _navigate,
+                      collapsed: _railCollapsed,
                     ),
                     _NavItem(
                       icon: Icons.swap_horiz,
@@ -616,6 +632,7 @@ class _ETellerShellState extends State<ETellerShell> {
                       route: '/transfer',
                       current: _currentRoute,
                       onTap: _navigate,
+                      collapsed: _railCollapsed,
                     ),
                     _NavItem(
                       icon: Icons.account_balance_outlined,
@@ -623,6 +640,7 @@ class _ETellerShellState extends State<ETellerShell> {
                       route: '/open-account',
                       current: _currentRoute,
                       onTap: _navigate,
+                      collapsed: _railCollapsed,
                     ),
                     if (isAdmin) ...[
                       _NavItem(
@@ -631,6 +649,7 @@ class _ETellerShellState extends State<ETellerShell> {
                         route: '/account-mgmt',
                         current: _currentRoute,
                         onTap: _navigate,
+                        collapsed: _railCollapsed,
                       ),
                       _NavItem(
                         icon: Icons.gavel_outlined,
@@ -638,6 +657,7 @@ class _ETellerShellState extends State<ETellerShell> {
                         route: '/decisions',
                         current: _currentRoute,
                         onTap: _navigate,
+                        collapsed: _railCollapsed,
                       ),
                       _NavItem(
                         icon: Icons.assignment_turned_in_outlined,
@@ -645,6 +665,7 @@ class _ETellerShellState extends State<ETellerShell> {
                         route: '/tasks',
                         current: _currentRoute,
                         onTap: _navigate,
+                        collapsed: _railCollapsed,
                       ),
                     ],
                     const Divider(),
@@ -654,6 +675,7 @@ class _ETellerShellState extends State<ETellerShell> {
                       route: '/',
                       current: _currentRoute,
                       onTap: (_) => _clearDelegation(),
+                      collapsed: _railCollapsed,
                     ),
                   ],
                 ],
@@ -661,7 +683,7 @@ class _ETellerShellState extends State<ETellerShell> {
             ),
           ),
           const Divider(),
-          _UserMenu(appContext: ctx),
+          UserMenu(auth: ctx.auth, collapsed: _railCollapsed),
         ],
       ),
     );
@@ -715,6 +737,7 @@ class _NavItem extends StatelessWidget {
   final String route;
   final String current;
   final ValueChanged<String> onTap;
+  final bool collapsed;
 
   const _NavItem({
     required this.icon,
@@ -722,55 +745,61 @@ class _NavItem extends StatelessWidget {
     required this.route,
     required this.current,
     required this.onTap,
+    this.collapsed = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isActive = current == route;
-    return ListTile(
-      leading: Icon(icon,
-          color: isActive ? Theme.of(context).colorScheme.primary : Sentin8Colors.textSecondary),
-      title: Text(
-        label,
-        style: TextStyle(
-          color:
-              isActive ? Theme.of(context).colorScheme.primary : Sentin8Colors.textPrimary,
-          fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+    final primary = Theme.of(context).colorScheme.primary;
+    if (collapsed) {
+      return Semantics(
+        button: true,
+        selected: isActive,
+        label: label,
+        child: InkWell(
+          onTap: () => onTap(route),
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            decoration: isActive
+                ? BoxDecoration(
+                    color: primary.withValues(alpha: 0.08),
+                    border: Border(
+                      left: BorderSide(color: primary, width: 3),
+                    ),
+                  )
+                : null,
+            child: Tooltip(
+              message: label,
+              excludeFromSemantics: true,
+              child: Icon(
+                icon,
+                size: 22,
+                color: isActive ? primary : Sentin8Colors.textSecondary,
+              ),
+            ),
+          ),
         ),
-      ),
+      );
+    }
+    return Semantics(
+      button: true,
       selected: isActive,
-      selectedTileColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-      onTap: () => onTap(route),
-    );
-  }
-}
-
-class _UserMenu extends StatelessWidget {
-  final ETellerContext appContext;
-
-  const _UserMenu({required this.appContext});
-
-  @override
-  Widget build(BuildContext context) {
-    final user = appContext.auth.user;
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        child: Text(
-          user?.displayName?.isNotEmpty == true
-              ? user!.displayName![0].toUpperCase()
-              : user?.email.isNotEmpty == true
-                  ? user!.email[0].toUpperCase()
-                  : '?',
-          style: const TextStyle(color: Colors.white),
+      label: label,
+      child: ListTile(
+        leading: Icon(icon,
+            color: isActive ? primary : Sentin8Colors.textSecondary),
+        title: Text(
+          label,
+          style: TextStyle(
+            color: isActive ? primary : Sentin8Colors.textPrimary,
+            fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+          ),
         ),
-      ),
-      title: Text(user?.displayName ?? user?.email ?? 'User',
-          style: Sentin8Text.bodyMedium),
-      trailing: IconButton(
-        icon: const Icon(Icons.logout, color: Sentin8Colors.textSecondary),
-        onPressed: () => appContext.auth.signOut(),
-        tooltip: 'Sign Out',
+        selected: isActive,
+        selectedTileColor: primary.withValues(alpha: 0.08),
+        onTap: () => onTap(route),
       ),
     );
   }

@@ -11,6 +11,8 @@ export 'package:sentin8/sentin8.dart'
         Sentin8Text,
         GlassPanel,
         networkLogo,
+        SidebarBrand,
+        UserMenu,
         productIconForType,
         sentin8Theme,
         sentin8DarkTheme,

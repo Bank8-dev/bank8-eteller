@@ -65,7 +65,10 @@ Components:
 - **Delegation lifecycle** (`eteller_shell.dart`) - CIBA poll / assisted-link
   journeys via BFF `/delegate/*`, delegation state persisted in
   `sessionStorage` and revalidated after page reload; live updates ride the
-  BFF WebSocket.
+  BFF WebSocket. The shell's sidebar carries the shared brand header (tenant
+  logo + the app's own name), collapses to a 72px icon rail (persisted in
+  `localStorage`), and pins the signed-in user menu with sign-out at the
+  bottom.
 - **Pages** - teller journeys (see `DESIGN.md` §4 for the full route map).
 
 ## 4. Key Traits and Data Structures

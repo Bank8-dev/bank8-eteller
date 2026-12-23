@@ -42,6 +42,7 @@ graph TD
         CTX --> IAR[InternalAccountResolver staff-scoped cache]
         CTX --> LOG[sessionLog client-side ledger of teller ops]
         SHELL[eteller_shell - hash router + delegation lifecycle] --> PAGES[pages/*]
+        SHELL --> BRAND[SidebarBrand - tenant logo + app name, collapse toggle]
         SHELL --> WS[BffWebSocket delegation updates]
         SHELL --> RESTORE[Delegation restore loop on reload]
         PAGES --> SVC
